@@ -130,14 +130,14 @@ struct Setup: View {
                     if source && model.job.photos && !model.volumes.isEmpty {
                         Menu("Try DCIM") {
                             ForEach(model.volumes,id:\.self) { url in
-                                Button(url.lastPathComponent) { model.add([url.appending(path:"DCIM")],source:true) }
+                                Button(url.lastPathComponent) { model.pick(true,startingAt:url.appending(path:"DCIM",directoryHint:.isDirectory)) }
                             }
                         }.fixedSize()
                     }
                     if !source && !model.presets.isEmpty {
                         Menu("Presets") {
                             ForEach(model.presets,id:\.self) { path in
-                                Button(path) { model.add([URL(fileURLWithPath:path,isDirectory:true)],source:false) }
+                                Button(path) { model.pick(false,startingAt:URL(fileURLWithPath:path,isDirectory:true)) }
                             }
                         }.fixedSize()
                     }

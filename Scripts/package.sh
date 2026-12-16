@@ -19,5 +19,5 @@ cat > "$app/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 plutil -lint "$app/Info.plist"
-codesign --force --sign - .build/AfterCopy.app
-codesign --verify --strict .build/AfterCopy.app
+codesign --force --sign - --entitlements Config/AfterCopy.entitlements .build/AfterCopy.app
+Scripts/check-sandbox.sh

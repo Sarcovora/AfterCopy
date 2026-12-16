@@ -28,6 +28,7 @@ enum Page: String, CaseIterable {
         didSet { UserDefaults.standard.set(presets,forKey:"presets") }
     }
     @Published var volumes = [URL]()
+    private(set) var access = FolderAccess()
     private var disconnected = false
     private let storage = DispatchQueue(label:"AfterCopy.history")
     private let directory = URL.applicationSupportDirectory.appending(path:"AfterCopy/Runs")
@@ -36,6 +37,10 @@ enum Page: String, CaseIterable {
         set { if page == .folder { folder = newValue } else { photo = newValue } }
     }
     init() {
+        guard FolderAccess.protectedBuild else {
+            notice = "Verification disabled. Launch the signed AfterCopy.app built by Scripts/package.sh."
+            return
+        }
         folder.photos = false
         let defaults = UserDefaults.standard
         let mode = Mode(rawValue:defaults.string(forKey:"mode") ?? "") ?? .quick
@@ -90,21 +95,32 @@ enum Page: String, CaseIterable {
             if page != .history { report = nil }
             notice = "Volume disconnected · Select folders again."
         }
+        access.remove(where:affected)
         photo.sources.removeAll(where:affected)
         folder.sources.removeAll(where:affected)
         photo.destinations.removeAll(where:affected)
         folder.destinations.removeAll(where:affected)
     }
     func run(_ input: Job) {
+        guard FolderAccess.protectedBuild else {
+            notice = "Verification requires the sandboxed app bundle."
+            return
+        }
         guard worker == nil else { return }
         report = nil
         disconnected = false
         started = Date()
         phase = "Preparing"
-        let task = Task.detached(priority:.userInitiated) { [weak self] in
-            verify(input) { [weak self] label,count in
-                DispatchQueue.main.async { [weak self] in self?.phase = "\(label) · \(count) entries" }
+        let task = Task.detached(priority:.userInitiated) { [weak self, access] in
+            let value = access.withAccess(to:input.sources + input.destinations) {
+                verify(input) { [weak self] label,count in
+                    DispatchQueue.main.async { [weak self] in self?.phase = "\(label) · \(count) entries" }
+                }
             }
+            if let value { return value }
+            var failed = Report(input)
+            failed.interrupted = "Folder access expired. Select folders again."
+            return failed
         }
         worker = task
         Task {
@@ -118,16 +134,31 @@ enum Page: String, CaseIterable {
     }
     func add(_ urls: [URL], source: Bool) {
         for url in urls {
+            // Balance the implicit access provided by the panel or drop.
+            defer { url.stopAccessingSecurityScopedResource() }
             guard url.isFileURL, (try? url.resourceValues(forKeys:[.isDirectoryKey]).isDirectory) == true else {
                 notice = "Folder unavailable · " + url.path
+                continue
+            }
+            let container = URL.homeDirectory.resolvingSymlinksInPath().path.lowercased()
+            let selected = url.resolvingSymlinksInPath().path.lowercased()
+            guard selected != "/", selected != container, !selected.hasPrefix(container + "/"),
+                  !container.hasPrefix(selected + "/") else {
+                notice = "Choose a folder separate from AfterCopy’s storage."
+                continue
+            }
+            do { try access.remember(url) }
+            catch {
+                notice = "Unable to save temporary folder access · " + error.localizedDescription
                 continue
             }
             if source { job.sources.append(url.path) }
             else { job.destinations.append(url.path) }
         }
     }
-    func pick(_ source: Bool) {
+    func pick(_ source: Bool, startingAt: URL? = nil) {
         let panel = NSOpenPanel()
+        panel.directoryURL = startingAt
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true

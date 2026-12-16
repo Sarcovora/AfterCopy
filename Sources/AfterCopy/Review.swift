@@ -33,10 +33,10 @@ struct Review: View {
             }
             ToolbarItemGroup(placement:.primaryAction) { actions }
         }
-        .sheet(item:$preview) { Preview(row:$0) }
+        .sheet(item:$preview) { Preview(row:$0,access:model.access,roots:report.job.sources) }
     }
     @ViewBuilder var actions: some View {
-                Button("Export JSON…",systemImage:"square.and.arrow.up") { export() }.help("Export report as JSON")
+                Button("Export JSON",systemImage:"square.and.arrow.up") { export() }.help("Create a new JSON report in AfterCopy and reveal it in Finder")
                 if !historical {
                     if report.job.mode != .full {
                         Button("Run Full") { model.job.mode = .full; model.run(model.job) }
@@ -138,18 +138,20 @@ struct Review: View {
         selection.removeAll()
     }
     func export() {
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "AfterCopy-\(report.id).json"
-        panel.allowedContentTypes = [.json]
-        if panel.runModal() == .OK, let url = panel.url {
-            do { try JSONEncoder().encode(report).write(to:url,options:.withoutOverwriting) }
-            catch { model.notice = "Export failed · " + error.localizedDescription }
-        }
+        do {
+            let directory = URL.applicationSupportDirectory.appending(path:"AfterCopy/Exports")
+            try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
+            let url = directory.appending(path:"AfterCopy-\(UUID().uuidString).json")
+            try JSONEncoder().encode(report).write(to:url,options:.withoutOverwriting)
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } catch { model.notice = "Export failed · " + error.localizedDescription }
     }
 }
 
 private struct Preview: View {
     let row: Row
+    let access: FolderAccess
+    let roots: [String]
     @Environment(\.dismiss) var dismiss
     @SwiftUI.State var image: CGImage?
     @SwiftUI.State var time = ""
@@ -169,7 +171,7 @@ private struct Preview: View {
         }.padding().frame(width:720,height:520)
         .task {
             let output = await Task.detached { [path = row.path] in
-                embeddedPreview(path)
+                access.withAccess(to:roots) { embeddedPreview(path) } ?? (nil,"Folder access expired")
             }.value
             (image,time) = output
             loading = false
