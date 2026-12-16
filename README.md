@@ -62,4 +62,6 @@ Scripts/check-sandbox.sh
 
 [Contribution guide](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Specification](SPEC.md) · [Security and reporting](SECURITY.md)
 
-Video Transfer is a placeholder. No public binary or open-source license has been issued.
+## License
+
+[MIT](LICENSE) © 2026 Evan Kuo.

@@ -1,3 +1,23 @@
 .DS_Store
 .build/
 .swiftpm/
+
+# Local Xcode state and distribution artifacts
+xcuserdata/
+DerivedData/
+*.xcarchive/
+*.dSYM/
+*.dmg
+*.app/
+
+# Local credentials, signing material and private verification exports
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
+AfterCopy-*.json
+
+.env.local

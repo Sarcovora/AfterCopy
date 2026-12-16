@@ -3,7 +3,8 @@ set -eu
 cd "$(dirname "$0")/.."
 if [ "${1:-}" != "--skip-build" ]; then swift build -c release --product AfterCopy; fi
 app=".build/AfterCopy.app/Contents"
-mkdir -p "$app/MacOS"
+mkdir -p "$app/MacOS" "$app/Resources"
+cp LICENSE "$app/Resources/LICENSE"
 cp .build/release/AfterCopy "$app/MacOS/"
 cat > "$app/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
