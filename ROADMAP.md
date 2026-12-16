@@ -55,3 +55,7 @@ Reproduced the blank-looking setup when expanding Photo scope. SwiftUI still exp
 - Added the MIT license to the source and signed app, a changelog, a temporary demo tree, example views rendered with fictional paths, and an app icon generated from the supplied pink folder PNG. The README uses that same source PNG.
 - Checked the clean source build with Swift 5.10 and ran the 57 standard fixture checks. Checked all ten ICNS representations, plist reference, bundled license, signed sandbox and read-only source guard. Ran Quick and Full on the demo and confirmed the five documented outcomes.
 - Reviewed tracked history for common private paths and credential patterns. Existing Git identity metadata remains in commits. Recheck privacy before sharing new screenshots or reports. The updated Actions workflow still needs its first hosted run.
+
+## macOS icon sizing
+
+The README retains the original supplied PNG. The app uses an edge-to-edge adaptation in `Assets/AppIcon.png`. During packaging SwiftUI draws the artwork inside one continuous rounded square on the macOS 824/1024 grid. Refreshing the bundle timestamp after signing resolved a stale placeholder icon in the build directory. Verified the rebuilt app in the macOS 26.4.1 About panel with a single cream tile and no gray surround. The signature, sandbox permissions and 57 standard checks passed.

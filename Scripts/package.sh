@@ -16,7 +16,7 @@ cat > "$app/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>AfterCopy</string>
 <key>CFBundleIdentifier</key><string>local.AfterCopy</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -25,3 +25,4 @@ PLIST
 plutil -lint "$app/Info.plist"
 codesign --force --sign - --entitlements Config/AfterCopy.entitlements .build/AfterCopy.app
 Scripts/check-sandbox.sh
+touch .build/AfterCopy.app

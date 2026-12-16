@@ -38,7 +38,7 @@ Scripts/package.sh --skip-build
 open .build/AfterCopy.app
 ```
 
-Use `Scripts/package.sh` without the flag when building the app directly. The packaging script converts `Assets/AfterCopy.png` to a multi-size ICNS with macOS tools. It embeds the icon and MIT notice before signing. Run `Scripts/check-sandbox.sh` to verify the packaged resources, signature and entitlement list.
+Use `Scripts/package.sh` without the flag when building the app directly. The packaging script converts `Assets/AppIcon.png` to a multi-size ICNS with macOS tools. It embeds the icon and MIT notice before signing. Run `Scripts/check-sandbox.sh` to verify the packaged resources, signature and entitlement list.
 
 Use `Scripts/demo.sh` to reproduce the examples in the [README](README.md#try-a-demo). Keep screenshots free of real paths and volume names. Check Scope expansion and collapse in both transfer views, including at the smallest supported window size. Inspect the rendered window, since accessibility can still list offscreen controls.
 
