@@ -42,7 +42,7 @@ Swift + SwiftUI, AppKit for Finder integration and native selection, Swift Concu
 Reorganized nesting; unrelated destination extras; missing and truncated files; same-name same-size different content (Quick limitation, Full catches); renamed identical file (Quick unmatched, Full matches); duplicate names/sizes and multiplicity; overlapping roots and same-volume aliases; inaccessible directory; disconnect and cancellation; empty selection; filters; hidden files and sidecars; symlink handling; Unicode/case names; changing files; ARW preview failure; history and exclusions; idle app does not hold removable drive open. Unit tests and integration fixtures required. Real hardware performance and eject tests must be marked pending until run on Mac with physical devices.
 
 ## Decisions and open questions
-Native Swift is a recommendation, not a user-mandated technology. Quick filename+size is the default proposed interpretation of metadata matching. Strict mode and duplicate handling are conservative engineering defaults. Sampled mode and explicit recovery are optional later work. Preview extraction approach must be validated on real Sony ARW compression variants. No performance claim has been measured yet.
+Native Swift is a recommendation, not a user-mandated technology. Quick filename+size is the default proposed interpretation of metadata matching. Strict mode and duplicate handling are conservative engineering defaults. Sampled mode and explicit recovery are optional later work. Preview extraction approach must be validated on real Sony ARW compression variants. Only local synthetic results have been measured. See ROADMAP.md for the setup and limits.
 
 ## Implementation decisions · 2026-12-16
 

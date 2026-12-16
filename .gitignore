@@ -19,5 +19,3 @@ DerivedData/
 *.mobileprovision
 *.provisionprofile
 AfterCopy-*.json
-
-.env.local

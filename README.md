@@ -1,66 +1,93 @@
+<p align="center"><img src="Assets/AfterCopy.png" alt="" width="112" height="112"></p>
+
 # AfterCopy
 
-**Check a Finder transfer, even after reorganizing the folders.**
+[![macOS checks](https://github.com/Sarcovora/AfterCopy/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Sarcovora/AfterCopy/actions/workflows/checks.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-AfterCopy is a native, offline macOS utility for comparing originals with their copies. Point it at one or more memory cards and a destination folder. It lists missing files, size mismatches and ambiguous matches without importing, moving or deleting anything.
+**Check that every photo made it from the card to your Mac, even after you reorganized the folders.**
 
-**Developer preview** · macOS 14 or newer · SwiftUI · No third-party packages
+AfterCopy compares files across one or more source and destination folders. It runs offline, uses the macOS App Sandbox, and requests read-only access to the folders you select. You handle copying in Finder.
 
-> Quick compares names and byte counts. Two different images can pass Quick. Use Full for content verification and keep independent backups. No result guarantees that a card is safe to erase.
+[Build and launch](#build-and-launch) · [Choose a check](#choose-a-check) · [Try a demo](#try-a-demo) · [Contribute](CONTRIBUTING.md)
+
+![AfterCopy’s Quick review showing two missing ARW files and one smaller destination copy](docs/review.png)
+
+*Example with generated files. Of 24 originals, 21 matched by name and size, two were missing, and one copy was smaller. The smaller copy also appears as an unmatched destination extra.*
+
+> [!IMPORTANT]
+> Quick leaves file contents unread. Two files with different contents can pass Quick. Use **Full** to compare SHA-256 digests, review skipped files and errors, and keep independent backups. A match alone cannot tell you when it’s safe to erase a card.
 
 ## Build and launch
 
-Use a Mac with Swift 5.10 or newer and the macOS 14.4 SDK or newer. From the repository root run
+**Developer preview** · macOS 14+ · Swift 5.10+ · No third-party Swift packages
+
+Use Xcode or Apple Command Line Tools with the macOS 14.4 SDK or newer. Packaging also uses Python 3 to check the signed sandbox permissions.
 
 ```sh
+git clone https://github.com/Sarcovora/AfterCopy.git
+cd AfterCopy
 Scripts/package.sh
 open .build/AfterCopy.app
 ```
 
-The script builds a local, ad hoc signed app. Packaging requires Python 3 for the signature check. Use SwiftPM or Xcode to compile, then launch the packaged app. Direct `swift run AfterCopy` builds lack the required sandbox entitlements and disable verification. For the native Liquid Glass appearance on macOS 26, build with Xcode 26 or newer. The app uses system toolbar controls, colors and sidebar materials. See [Apple’s adoption guide](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
+The script builds and signs a local app. Launch the packaged app each time. A bare `swift run AfterCopy` build lacks the sandbox permissions and disables verification. For the system Liquid Glass appearance on macOS 26, use Xcode 26 or newer.
 
-## First check
+## Choose a check
 
-1. Finish copying in Finder. Leave both sides unchanged during verification.
-2. Choose **Photo Transfer** for selected image extensions or **Folder Transfer** for all regular files, including sidecars and videos. Check **Scope** for filters. Hidden files are included by default.
-3. Drop folders on both sides or choose them with the picker. The star saves a destination path. Presets and **Try DCIM** open the system picker for read-only authorization.
-4. Start with **Quick** and **Superset**. Choose **Verify** in the toolbar.
-5. Review errors, skips, filtered entries and unresolved paths. Select a photo and press Space to request its embedded preview. Preview reads the source after verification. Reveal opens Finder.
-6. Copy missing files manually. **Recheck unresolved** limits the review to pending paths while rescanning both collections for duplicate counts. **Fresh scan** starts over without carrying forward exclusions.
-
-### What each mode checks
-
-| Mode | Match requires | Limit |
+| Mode | What AfterCopy compares | When to use it |
 | --- | --- | --- |
-| Quick | Literal, case-sensitive filename and exact byte count | Never reads file contents. Misses same-size changes. |
-| Metadata | Quick plus capture time, camera model and pixel dimensions | Missing fields are inconclusive. Other content may differ. |
-| Full | Equal size and a fresh SHA-256 digest of the data fork | Reads eligible candidates. Embedded edits change the digest. Renames can match outside structure checks. |
+| **Quick** | Case-sensitive filename and exact byte count | Spot missing files and truncated copies without reading contents. |
+| **Metadata** | Quick plus capture time, camera model and dimensions | Distinguish similar photos. Missing fields leave the result inconclusive. |
+| **Full** | File size and fresh SHA-256 digests of the data fork | Check contents or find renamed copies. Editing embedded metadata changes the digest. |
 
-**Superset** allows extra destination files. **Exact collection** flags extras. Both ignore nesting. **Exact structure** pairs roots by row number and checks relative file paths. Empty directories, permissions, extended attributes and resource forks are outside these checks.
+### Check a transfer
 
-If two cards each contain `DSC0001.ARW` with the same size and the archive contains one, one copy is missing and the other assignment is ambiguous in Quick. A single destination cannot cover both. Run Full to compare content. Physically repeated hard links are reported separately. Symlinks are skipped. Overlap between the two sides invalidates the result.
+1. Finish copying in Finder. Choose **Photo Transfer** for selected image extensions or **Folder Transfer** for all regular files, including sidecars, documents and videos.
+2. Choose or drop folders on each side. Check **Scope** for photo extensions, hidden entries and optional Unicode normalization. Hidden entries are included by default.
+3. Choose a mode and policy, then click **Verify** in the toolbar. Leave the folders unchanged until the scan finishes.
+4. Review errors, skips and filtered entries. Select an unresolved photo and press **Space** to request an embedded preview. This reads the photo separately after verification.
+5. After copying missing files manually, choose **Recheck unresolved** to focus on pending paths. The app rescans both sides to account for duplicates. **Fresh scan** starts a complete check without prior exclusions.
 
-### Privacy and history
+![Photo Transfer setup with two example camera folders and a single reorganized archive](docs/photo-transfer.png)
 
-History is a snapshot. The signed app requests read-only access to user-selected folders. JSON records under `~/Library/Containers/local.AfterCopy/Data/Library/Application Support/AfterCopy/Runs/` contain filenames, full paths, volume identifiers, results and exclusions. Settings and saved folder paths use macOS preferences. **Export JSON** creates a unique file in the adjacent Exports directory and reveals it in Finder. It includes those run details. Earlier unsandboxed history remains in the original Application Support directory and is not migrated automatically. Keep it private. No account, telemetry or remote service is required.
+*Example setup with fictional paths. The star saves a destination shortcut. Presets and Try DCIM open the system folder picker for authorization.*
 
-## Performance
+### Choose a policy
 
-The goal is under ten seconds for a typical 3,000-photo, 100 GB Quick check on representative equipment. **Real card performance is unmeasured.** Two local release checks took 0.079 s and 0.081 s on freshly generated sparse trees. Both benefit from cached metadata. [Method and outstanding tests](ROADMAP.md#validation) explain what these numbers cover.
+| Policy | Folder layout | Extra destination files |
+| --- | --- | --- |
+| **Superset** (default) | May change | Allowed |
+| **Exact collection** | May change | Flagged |
+| **Exact structure** | Each numbered pair must have matching relative file paths | Flagged |
+
+Two cards can each contain a `DSC0001.ARW` of the same size. If the archive contains only one, Quick reports one missing file and one ambiguous assignment. Each destination file can satisfy only one original. Full can match renamed copies outside Exact structure.
+
+Repeated hard links and skipped symlinks are reported. Overlap between sources and destinations invalidates the run. Checks cover regular files. Empty directories, permissions, extended attributes and resource forks are outside the comparison.
+
+## Try a demo
+
+From the repository root, run `Scripts/demo.sh`. It creates small synthetic files in a new temporary directory and prints two folder paths. Select those folders in **Folder Transfer** using **Superset**. In the picker, press **Command-Shift-G** to paste a path.
+
+| Example | Quick | Full |
+| --- | --- | --- |
+| Reorganized file | Matched | Matched |
+| Same name and size, different bytes | Matched | Different |
+| Renamed copy | Missing | Matched |
+| Truncated copy | Size mismatch | Size mismatch |
+| Omitted file | Missing | Missing |
+
+The demo uses plain text fixtures. It never opens your library. When finished, you can discard the generated demo directory in Finder.
+
+## Privacy and limitations
+
+History records the state seen during a scan. Reports contain full paths, volume identifiers and exclusions. **Export JSON** creates a new file inside the app container and reveals it in Finder. Keep reports private. See [storage and reporting](SECURITY.md) for details.
+
+The Quick performance goal is under ten seconds for about 3,000 photos totaling 100 GB. The [local benchmark](ROADMAP.md#validation) uses sparse files and warm filesystem metadata. Real SD card speeds, physical ejection and Sony ARW preview compatibility remain unverified. Dedicated Video Transfer is planned.
 
 ## Development
 
-```sh
-swift build
-swift build -c release
-.build/release/Checks
-python3 Scripts/check-read-only.py
-Scripts/check-sandbox.sh
-# Extended suite on macOS hosts that allow mounting a generated disk image
-.build/release/Checks --read-only-image
-```
-
-[Contribution guide](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Specification](SPEC.md) · [Security and reporting](SECURITY.md)
+[Contributing and tests](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Product specification](SPEC.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License
 

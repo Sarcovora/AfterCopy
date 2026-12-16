@@ -21,3 +21,9 @@ Use only a specifically approved disposable SD card with generated JPEG fixtures
 2. In the signed app, select only the approved fixture folders. Run Quick, Metadata and Full in both transfer workflows. Reverse the roles of the directories and repeat.
 3. Exercise cancellation, a missing photo, an explicit preview, exclusion and recheck. Export a report. Confirm the report appears in the container and the selected directories match the baseline.
 4. Confirm Finder can eject after completion, cancellation and closing the preview with AfterCopy still open. Record any blockers. A detached virtual volume does not establish physical reader behavior.
+
+## Local data and privacy
+
+History lives under `~/Library/Containers/local.AfterCopy/Data/Library/Application Support/AfterCopy/Runs/`. Exported reports are in the adjacent `Exports/` directory. Both may contain absolute paths, volume identifiers, error details and exclusions. macOS preferences store settings and destination shortcuts. The app does not automatically migrate history from the earlier unsandboxed location at `~/Library/Application Support/AfterCopy/Runs/`.
+
+For a public issue, recreate the behavior with [the demo](README.md#try-a-demo) or other synthetic files. Even screenshots of the folder picker can expose unrelated personal information.

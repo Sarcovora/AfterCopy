@@ -1,17 +1,32 @@
 name: macOS
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: macos-26
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: swift build
-      - run: swift build -c release
-      - run: python3 Scripts/check-read-only.py
-      - run: .build/release/Checks --read-only-image
-      - run: Scripts/package.sh
+      - name: Show build environment
+        run: |
+          sw_vers
+          swift --version
+          xcrun --show-sdk-version
+      - name: Check read-only code and shell syntax
+        run: |
+          python3 Scripts/check-read-only.py
+          for script in Scripts/*.sh; do sh -n "$script"; done
+      - name: Build debug and release
+        run: |
+          swift build
+          swift build -c release
+      - name: Test generated fixtures and a read-only disk image
+        run: .build/release/Checks --read-only-image
+      - name: Package and verify signed app, license and icon
+        run: Scripts/package.sh --skip-build
