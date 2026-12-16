@@ -44,3 +44,7 @@ History loads all JSON records into memory and queued writes may be interrupted 
 - A live picker test exposed expired access after releasing original URLs. Fixed with ephemeral bookmarks. Retested the packaged app with generated source and destination folders. Both Quick and subsequent Full passed without reselecting.
 - Debug and release built. All 76 extended release checks passed, including three controls that prove the detector catches changes. Generated HFS+ read-only disk image passed as source and destination and detached normally. Both permission-restricted and writable fixtures stayed unchanged. Signature and mutation API checks passed. CI now runs the extended suite. Hosted CI pending.
 - Still pending physical locked SD testing per SECURITY.md, real ejection, Finder drag/drop grants, container export review and real Sony previews. No personal media scanned.
+
+## Scope layout regression · 2026-12-16
+
+Reproduced the blank-looking setup when expanding Photo scope. SwiftUI still exposed the controls to accessibility while oversized folder panels pushed them offscreen. The setup now scrolls within the detail pane and measures the expanded disclosure at its intrinsic height. Manually verified repeated expansion and collapse on Photo and Folder, switching workflows while expanded, and resizing Photo from 1050 × 700 to 870 × 622 and back. Check visible rendering in future UI regressions since accessibility alone missed this. Debug and release builds, signed sandbox check, source mutation guard and 57 standard fixture checks passed.

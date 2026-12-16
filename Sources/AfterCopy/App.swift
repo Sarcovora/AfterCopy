@@ -86,6 +86,26 @@ struct Workspace: View {
 struct Setup: View {
     @ObservedObject var model: Session
     var body: some View {
+        GeometryReader { viewport in
+            ScrollView {
+                // Fill the available height, but let expanded controls scroll
+                // when the window is too short for the folder pickers.
+                form.frame(minHeight: viewport.size.height, alignment: .top)
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement:.primaryAction) {
+                Button("Verify",systemImage:"checkmark.circle") { model.run(model.job) }
+                    .labelStyle(.titleAndIcon)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(model.job.sources.isEmpty || model.job.destinations.isEmpty)
+                    .help("Verify the selected folders without modifying files")
+            }
+        }
+    }
+
+    private var form: some View {
         VStack(alignment:.leading,spacing:18) {
             Text("Verify a transfer").font(.title.bold())
             Text("Choose the originals and their copies. AfterCopy leaves both folders untouched.").foregroundStyle(.secondary)
@@ -93,6 +113,7 @@ struct Setup: View {
                 roots(true,$model.job.sources)
                 roots(false,$model.job.destinations)
             }
+            .frame(minHeight: 155)
             Picker("Verification",selection:$model.job.mode) {
                 ForEach(Mode.allCases,id:\.self) { Text($0.rawValue) }
             }.pickerStyle(.segmented)
@@ -109,16 +130,7 @@ struct Setup: View {
                     Toggle("Normalize Unicode names to NFC (case-sensitive)",isOn:$model.job.normalize)
                 }
             }
-        }
-        .toolbar {
-            ToolbarItem(placement:.primaryAction) {
-                Button("Verify",systemImage:"checkmark.circle") { model.run(model.job) }
-                    .labelStyle(.titleAndIcon)
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(model.job.sources.isEmpty || model.job.destinations.isEmpty)
-                    .help("Verify the selected folders without modifying files")
-            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
     func roots(_ source: Bool,_ paths: Binding<[String]>) -> some View {
