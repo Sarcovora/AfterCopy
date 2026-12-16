@@ -51,3 +51,7 @@ Native Swift is a recommendation, not a user-mandated technology. Quick filename
 - Exact structure pairs roots by display order and rejects overlapping pairs. Recheck rescans all candidates and narrows reported source results to unresolved paths. Exclusions annotate a single run.
 - Local JSON report per run. Export is a report, without a reusable digest database. Metadata currently requires original capture time, TIFF camera model, width and height.
 - Keep public-facing build, test, safety and contribution documentation current. See ROADMAP.md for release gates and pending hardware validation.
+
+## Read-only release gate
+
+Package the native app with App Sandbox and read-only user-selected file access. Disable verification in unprotected builds. Use ephemeral in-memory bookmarks, stop access after each operation and reject stale or moved selections. Presets and DCIM suggestions open the folder picker. Keep history and new exports in the app container. Reveal exports in Finder. Require automated integrity checks across modes, signed entitlement validation and the physical write-protection test documented in SECURITY.md before release.

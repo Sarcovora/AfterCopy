@@ -116,6 +116,24 @@ for folder in job.sources + job.destinations {
 }
 job.mode = .metadata
 check(count(.matched) == 1,"generated JPEG metadata")
+try checkDetector(inside:folder("controls"))
+try await checkIntegrity(job,label:"Writable fixture")
+if CommandLine.arguments.contains("--read-only-image") {
+    try await checkReadOnlyVolume(from:job,inside:root)
+}
+for path in job.sources + job.destinations {
+    try fm.setAttributes([.posixPermissions:0o444],ofItemAtPath:path+"/test.jpg")
+    try fm.setAttributes([.posixPermissions:0o555],ofItemAtPath:path)
+}
+try await checkIntegrity(job,label:"Write-protected permissions")
+for path in job.sources + job.destinations {
+    try fm.setAttributes([.posixPermissions:0o755],ofItemAtPath:path)
+}
+try write(job.sources[0]+"/missing.jpg","missing")
+try write(job.sources[0]+"/short.jpg","original")
+try write(job.destinations[0]+"/short.jpg","short")
+try fm.createSymbolicLink(atPath:job.sources[0]+"/alias",withDestinationPath:"test.jpg")
+try checkFailures(job)
 job = Job()
 job.sources = [try folder("card")]
 job.destinations = [try folder("archive")]

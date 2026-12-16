@@ -10,7 +10,7 @@ Work in dependency order. Gate each milestone on generated fixture checks and a 
 
 ## Architecture review
 
-Use SwiftPM and Apple frameworks, no database dependency initially. Batch local JSON per run, revisit SQLite if loading histories becomes expensive. Single serial traversal bounds I/O even on shared physical disks. File identity is separate from literal name equality. Preserve nanosecond timestamps for change checks. Paths are transient selection data, not access grants. An unsandboxed local build needs no bookmarked access. Signing and distribution remain separate. No metadata snapshot proves bytes or guarantees a stable filesystem.
+Use SwiftPM and Apple frameworks, no database dependency initially. Batch local JSON per run, revisit SQLite if loading histories becomes expensive. Single serial traversal bounds I/O even on shared physical disks. File identity is separate from literal name equality. Preserve nanosecond timestamps for change checks. Paths are transient selection data, not access grants. The packaged app holds ephemeral read-only bookmarks in memory. Signing and distribution remain separate. No metadata snapshot proves bytes or guarantees a stable filesystem.
 
 ## Public repository
 Prepare a readable landing page, reproducible builds and checks, CI, contribution and privacy guidance, issue and PR templates. Before publication choose licensing, check tracked files and history for private data, capture demo screenshots from fixtures, establish reporting contact, sign and notarize releases and document tested configurations.
@@ -31,9 +31,16 @@ Prepare a readable landing page, reproducible builds and checks, CI, contributio
 - macOS 26.4.1 arm64, Apple Swift 5.10, Command Line Tools SDK 14.4. Exact processor model unavailable. Debug and release builds passed. The Command Line Tools warn about XCTest paths. Checks uses no XCTest. Local app bundle passed plist lint and ad hoc signature verification.
 - 26 release checks passed, including unreadable content in Quick, truncation, same-size changes, renames, aliases, multiplicity, Unicode case, hidden sidecars, paired roots, access denial, removed root, changed file, pre-cancellation, invalid ARW fallback, generated JPEG metadata, report serialization and exclusions.
 - Quick release measurement on generated local sparse files, 3,000 per side, 99,999,999,000 logical bytes per side, 30 source and 100 destination subdirectories. Last two passes 0.0786 s and 0.0808 s. Timed verify() from root validation through final stat checks. Excludes fixture creation, UI and persistence. Both runs used freshly created trees with warm metadata. No physical card performance inferred.
-- Launched the packaged app, inspected dark appearance and folder actions, confirmed disabled Verify before selection, Quick/Superset defaults, Folder scope and Command-comma. Full UI transfer flow and Liquid Glass rendering remain untested. Local SDK predates Liquid Glass. CI has not run.
+- Launched the packaged app, inspected dark appearance and folder actions, confirmed disabled Verify before selection, Quick/Superset defaults, Folder scope and Command-comma. The complete review workflow and Liquid Glass rendering remain untested. Local SDK predates Liquid Glass. CI has not run.
 - Real media protocol requires approved test paths. Record Mac model, card, reader, interfaces, filesystems, counts, logical bytes and directory depths. Compare first run after mounting and repeated runs separately on SD/exFAT, APFS SSD and external HDD. Time both core and visible completion. Verify Finder ejection after success, failure, preview dismissal and cancellation. Record other apps holding handles separately.
 
 ## Remaining engineering risks
 
 History loads all JSON records into memory and queued writes may be interrupted by immediate termination. Benchmark long histories and add termination handling. A blocking OS or ImageIO call can delay cancellation. Snapshot checks cannot eliminate filesystem races. Measure before adding parallelism. No real media or personal library was scanned during development.
+
+## Read-only checkpoint · 2026-12-16
+
+- Enabled App Sandbox, read-only selections, runtime entitlement checks and exact signature validation. Isolated JSON export in the container. Previous unsandboxed history remains separate. Revisit upgrade migration before broad distribution.
+- A live picker test exposed expired access after releasing original URLs. Fixed with ephemeral bookmarks. Retested the packaged app with generated source and destination folders. Both Quick and subsequent Full passed without reselecting.
+- Debug and release built. All 76 extended release checks passed, including three controls that prove the detector catches changes. Generated HFS+ read-only disk image passed as source and destination and detached normally. Both permission-restricted and writable fixtures stayed unchanged. Signature and mutation API checks passed. CI now runs the extended suite. Hosted CI pending.
+- Still pending physical locked SD testing per SECURITY.md, real ejection, Finder drag/drop grants, container export review and real Sony previews. No personal media scanned.

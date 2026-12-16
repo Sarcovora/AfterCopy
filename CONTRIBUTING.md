@@ -20,3 +20,7 @@ For UI work, exercise both workflows, small windows, keyboard navigation, VoiceO
 ## Reporting a problem
 
 Give the smallest fictional folder tree that reproduces the issue, including sizes, mode, policy, expected result and observed result. For performance include Mac, OS, build configuration, filesystem, reader, file and directory counts, and separate first and repeat runs. Redact paths, serial numbers, embedded metadata and volume names. Follow [SECURITY.md](SECURITY.md) for sensitive reports.
+
+## Safety regression checks
+
+Run `python3 Scripts/check-read-only.py` to scan Verification for common mutating APIs. Run `Scripts/package.sh` to build the app and verify its signed entitlements. Repeat the signature check with `Scripts/check-sandbox.sh`. Use `.build/release/Checks --read-only-image` for the extended suite. This requires permission to mount and detach a generated HFS+ disk image. The default suite uses generated writable and permission-restricted trees without mounting volumes. Neither command accepts personal media paths.
