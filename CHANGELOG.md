@@ -6,6 +6,8 @@ The first developer preview builds from source for macOS 14 and later.
 
 ### Added
 
+- Homebrew development formula and instructions for installing and updating through Homebrew or Finder.
+
 - Photo and Folder Transfer with multiple folders, drag and drop, destination shortcuts and selectable file scope.
 - Quick filename and size checks, optional image metadata comparisons and fresh SHA-256 verification.
 - Review for missing, mismatched and ambiguous files, on-demand embedded previews, reversible exclusions and focused rechecks.

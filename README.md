@@ -9,7 +9,7 @@
 
 AfterCopy compares files across one or more source and destination folders. It runs offline, uses the macOS App Sandbox, and requests read-only access to the folders you select. You handle copying in Finder.
 
-[Build and launch](#build-and-launch) · [Choose a check](#choose-a-check) · [Try a demo](#try-a-demo) · [Contribute](CONTRIBUTING.md)
+[Install and update](#install-and-update) · [Choose a check](#choose-a-check) · [Try a demo](#try-a-demo) · [Contribute](CONTRIBUTING.md)
 
 ![AfterCopy’s Quick review showing two missing ARW files and one smaller destination copy](docs/review.png)
 
@@ -18,11 +18,55 @@ AfterCopy compares files across one or more source and destination folders. It r
 > [!IMPORTANT]
 > Quick leaves file contents unread. Two files with different contents can pass Quick. Use **Full** to compare SHA-256 digests, review skipped files and errors, and keep independent backups. A match alone cannot tell you when it’s safe to erase a card.
 
-## Build and launch
+## Install and update
 
-**Developer preview** · macOS 14+ · Swift 5.10+ · No third-party Swift packages
+**Developer preview · macOS 14 or later.** There is no prebuilt release yet. Both options below build the app on your Mac. Install Xcode or Apple Command Line Tools (Swift 5.10+, macOS SDK 14.4+) and Python 3. Run `xcode-select --install` in Terminal if you need Command Line Tools.
 
-Use Xcode or Apple Command Line Tools with the macOS 14.4 SDK or newer. Packaging also uses Python 3 to check the signed sandbox permissions.
+Pick one method so you always open the copy you updated.
+
+### Homebrew
+
+Use [Homebrew](https://brew.sh/) to track the latest development code on `main`. This project provides its own [tap](https://docs.brew.sh/Taps). Run these commands once in Terminal.
+
+```sh
+brew tap sarcovora/aftercopy https://github.com/Sarcovora/AfterCopy.git
+brew install --HEAD sarcovora/aftercopy/aftercopy
+aftercopy
+```
+
+Run `aftercopy` to launch. For Finder access, use the following command once to create a link in your personal Applications folder. The link follows upgrades. Skip this step if you already have a copy there.
+
+```sh
+mkdir -p "$HOME/Applications"
+ln -s "$(brew --prefix)/opt/aftercopy/libexec/AfterCopy.app" "$HOME/Applications/"
+```
+
+**Update** by quitting AfterCopy and running the following commands. The [`--fetch-HEAD` option](https://docs.brew.sh/Manpage) checks for new commits. Updates are manual.
+
+```sh
+brew update
+brew upgrade --fetch-HEAD sarcovora/aftercopy/aftercopy
+aftercopy
+```
+
+### Download and drag to Applications
+
+1. [Download the source ZIP](https://github.com/Sarcovora/AfterCopy/archive/refs/heads/main.zip) and double-click it in Finder. The ZIP contains source code. Build it once to create the app.
+2. Open Terminal, type `cd ` with a trailing space, drag the extracted folder into Terminal, then press Return.
+3. Run the following commands to build the signed app and reveal it in Finder.
+
+   ```sh
+   Scripts/package.sh
+   open -R .build/AfterCopy.app
+   ```
+
+4. Drag **AfterCopy.app** into **Applications**, then open it there.
+
+**Update** by quitting AfterCopy, downloading a fresh ZIP, rebuilding and replacing the old app in Applications. If you cloned the repository instead, run `git pull --ff-only` in the project directory before rebuilding.
+
+When prebuilt versions are available on [GitHub Releases](https://github.com/Sarcovora/AfterCopy/releases), download the attached app ZIP for your Mac, extract it and drag **AfterCopy.app** to **Applications**. GitHub’s automatic **Source code** downloads still require building.
+
+### Development
 
 ```sh
 git clone https://github.com/Sarcovora/AfterCopy.git
@@ -31,7 +75,7 @@ Scripts/package.sh
 open .build/AfterCopy.app
 ```
 
-The script builds and signs a local app. Launch the packaged app each time. A bare `swift run AfterCopy` build lacks the sandbox permissions and disables verification. For the system Liquid Glass appearance on macOS 26, use Xcode 26 or newer.
+The script signs the app locally. A bare `swift run AfterCopy` build lacks the sandbox permissions and disables verification. For the system Liquid Glass appearance on macOS 26, use Xcode 26 or newer.
 
 ## Choose a check
 
@@ -85,7 +129,7 @@ History records the state seen during a scan. Reports contain full paths, volume
 
 The Quick performance goal is under ten seconds for about 3,000 photos totaling 100 GB. The [local benchmark](ROADMAP.md#validation) uses sparse files and warm filesystem metadata. Real SD card speeds, physical ejection and Sony ARW preview compatibility remain unverified. Dedicated Video Transfer is planned.
 
-## Development
+## Project links
 
 [Contributing and tests](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Product specification](SPEC.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 

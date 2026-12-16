@@ -59,3 +59,8 @@ Reproduced the blank-looking setup when expanding Photo scope. SwiftUI still exp
 ## macOS icon sizing
 
 The README retains the original supplied PNG. The app uses an edge-to-edge adaptation in `Assets/AppIcon.png`. During packaging SwiftUI draws the artwork inside one continuous rounded square on the macOS 824/1024 grid. Refreshing the bundle timestamp after signing resolved a stale placeholder icon in the build directory. Verified the rebuilt app in the macOS 26.4.1 About panel with a single cream tile and no gray surround. The signature, sandbox permissions and 57 standard checks passed.
+
+## Installation and updates
+
+- Added a HEAD-only Homebrew formula in the project repository and documented installing, launching and updating from main. The optional Finder link points through Homebrew's stable opt path. Documented ZIP builds, manual replacement and the future prebuilt path separately.
+- GitHub listed no releases. Tested formula parsing with Homebrew 7.0.21 and staged the existing signed app in a temporary prefix, checking the launcher permissions and bundle signature. After publication, verify a clean tap install and a subsequent HEAD upgrade on a Mac. No live Homebrew install or upgrade performed.

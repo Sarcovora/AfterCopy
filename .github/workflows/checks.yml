@@ -21,6 +21,7 @@ jobs:
       - name: Check read-only code and shell syntax
         run: |
           python3 Scripts/check-read-only.py
+          ruby -c Formula/aftercopy.rb
           for script in Scripts/*.sh; do sh -n "$script"; done
       - name: Build debug and release
         run: |
