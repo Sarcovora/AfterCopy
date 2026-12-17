@@ -72,8 +72,8 @@ job.destinations = [try folder("output")]
 try write(job.sources[0]+"/é.JPG","x")
 try write(job.destinations[0]+"/é.jpg","x")
 check(count(.missing) == 1,"case")
-let changed = verify(job) { phase,_ in
-    if phase.hasPrefix("Comparing") { try! write(job.sources[0]+"/é.JPG","changed") }
+let changed = verify(job) { phase,completed,_ in
+    if completed == 0 && phase.hasPrefix("Comparing") { try! write(job.sources[0]+"/é.JPG","changed") }
 }
 check(changed.rows.contains { $0.state == .error },"mutation")
 job = Job()
@@ -95,8 +95,8 @@ job.destinations = [third]
 try fm.setAttributes([.posixPermissions:0],ofItemAtPath:third)
 check(count(.error) > 0 || verify(job).interrupted != nil,"denied directory")
 try fm.setAttributes([.posixPermissions:0o700],ofItemAtPath:third)
-let vanished = verify(job) { phase,_ in
-    if phase.hasPrefix("Comparing") { try! fm.removeItem(atPath:third) }
+let vanished = verify(job) { phase,completed,_ in
+    if completed == 0 && phase.hasPrefix("Comparing") { try! fm.removeItem(atPath:third) }
 }
 check(vanished.interrupted != nil,"vanished root")
 job = Job()
@@ -144,7 +144,20 @@ for i in 0..<3000 {
     }
 }
 for pass in 1...2 {
-    let result = verify(job)
+    var comparisonCounts = [Int]()
+    var sawIndeterminateScan = false
+    let result = verify(job) { phase, completed, total in
+        if phase.hasPrefix("Scanning"), total == nil {
+            sawIndeterminateScan = true
+        }
+        if phase.hasPrefix("Comparing") {
+            precondition(total == 6000 && (0...6000).contains(completed))
+            comparisonCounts.append(completed)
+        }
+    }
+    check(sawIndeterminateScan && comparisonCounts.first == 0 &&
+          comparisonCounts.last == 6000 && comparisonCounts == comparisonCounts.sorted(),
+          "progress discovers totals, then counts completed work")
     check(result.rows.count == 3000 && result.rows.allSatisfy { $0.state == .matched },"nested Quick pass \(pass), \(result.sourceBytes) bytes, \(result.duration)s")
 }
 let cancel = Task.detached { [job] () -> Report in

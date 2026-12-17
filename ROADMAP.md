@@ -64,3 +64,7 @@ The README retains the original supplied PNG. The app uses an edge-to-edge adapt
 
 - Added a HEAD-only Homebrew formula in the project repository and documented installing, launching and updating from main. The optional Finder link points through Homebrew's stable opt path. Documented ZIP builds, manual replacement and the future prebuilt path separately.
 - GitHub listed no releases. Tested formula parsing with Homebrew 7.0.21 and staged the existing signed app in a temporary prefix, checking the launcher permissions and bundle signature. After publication, verify a clean tap install and a subsequent HEAD upgrade on a Mac. No live Homebrew install or upgrade performed.
+
+## Verification progress counts
+
+Scanning reports entries seen while the total is unknown. After scanning, the app shows completed and total file counts for comparison preparation and final file checks. Matching and final folder checks show their own phases. The fixture suite checks that counts start at zero, advance monotonically and reach the discovered total.

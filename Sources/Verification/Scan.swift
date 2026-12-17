@@ -20,7 +20,7 @@ struct Issue: LocalizedError {
     let errorDescription: String?
     init(_ text: String) { errorDescription = text }
 }
-typealias Tick = (String, Int) -> Void
+typealias Tick = (String, Int, Int?) -> Void
 
 // Preserve the spelling returned by the filesystem, including canonical variants.
 // Never let a partial listing masquerade as an empty folder.
@@ -49,7 +49,7 @@ private func names(in path: String) throws -> [String] {
     }
 }
 
-public func verify(_ job: Job, progress: @escaping (String, Int) -> Void = {_,_ in}) -> Report {
+public func verify(_ job: Job, progress: @escaping (String, Int, Int?) -> Void = {_,_,_ in}) -> Report {
     var result = Report(job)
     let start = ProcessInfo.processInfo.systemUptime
     do {
@@ -104,7 +104,7 @@ public func verify(_ job: Job, progress: @escaping (String, Int) -> Void = {_,_ 
                     for child in children {
                         try Task.checkCancellation()
                         count += 1
-                        if count % 128 == 1 { progress(src ? "Scanning sources" : "Scanning destinations",count) }
+                        if count % 128 == 1 { progress(src ? "Scanning sources" : "Scanning destinations",count,nil) }
                         let path = directory + (directory == "/" ? "" : "/") + child
                         do {
                             let info = try Stamp(path)
@@ -142,10 +142,16 @@ public func verify(_ job: Job, progress: @escaping (String, Int) -> Void = {_,_ 
             }
         }
         try compare(source,destination,job,&result.rows,progress)
-        for file in source + destination {
+        progress("Checking for changes", 0, source.count + destination.count)
+        for (index,file) in (source + destination).enumerated() {
             try Task.checkCancellation()
             if (try? Stamp(file.path)) != file.stamp { result.rows.append(Row(.error,file.path,0,nil,"Changed or inaccessible")) }
+            let completed = index + 1
+            if completed % 128 == 0 || completed == source.count + destination.count {
+                progress("Checking for changes", completed, source.count + destination.count)
+            }
         }
+        progress("Checking folders for changes", 0, nil)
         for (path,stamp) in directories {
             try Task.checkCancellation()
             if try Stamp(path) != stamp { throw Issue("Directory changed — " + path) }

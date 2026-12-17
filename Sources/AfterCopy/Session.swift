@@ -22,6 +22,14 @@ enum Page: String, CaseIterable {
     @Published var history = [Report]()
     @Published var notice = ""
     @Published var phase = ""
+    @Published var completed = 0
+    @Published var total: Int?
+    @Published var stopping = false
+
+    func cancelVerification() {
+        stopping = true
+        worker?.cancel()
+    }
     @Published var started = Date()
     @Published var worker: Task<Report,Never>?
     @Published var presets = UserDefaults.standard.stringArray(forKey:"presets") ?? [] {
@@ -111,10 +119,18 @@ enum Page: String, CaseIterable {
         disconnected = false
         started = Date()
         phase = "Preparing"
+        completed = 0
+        total = nil
+        stopping = false
         let task = Task.detached(priority:.userInitiated) { [weak self, access] in
             let value = access.withAccess(to:input.sources + input.destinations) {
-                verify(input) { [weak self] label,count in
-                    DispatchQueue.main.async { [weak self] in self?.phase = "\(label) · \(count) entries" }
+                verify(input) { [weak self] label,count,total in
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self, self.worker != nil, !self.stopping else { return }
+                        self.phase = label
+                        self.completed = count
+                        self.total = total
+                    }
                 }
             }
             if let value { return value }

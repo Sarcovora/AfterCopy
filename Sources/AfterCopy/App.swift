@@ -49,12 +49,25 @@ struct Workspace: View {
                         Button("Dismiss") { model.notice = "" }
                     }
                 }
-                if let task = model.worker {
+                if model.worker != nil {
                     VStack(spacing:18) {
-                        ProgressView()
-                        Text(model.phase).font(.headline)
+                        if let total = model.total, total > 0, !model.stopping {
+                            ProgressView(value: Double(model.completed), total: Double(total))
+                                .frame(maxWidth: 260)
+                                .accessibilityLabel(model.phase)
+                            Text("\(model.completed.formatted()) / \(total.formatted()) files processed")
+                                .monospacedDigit()
+                        } else {
+                            ProgressView()
+                        }
+                        Text(model.stopping ? "Stopping…" : model.phase).font(.headline)
+                        if model.total == nil && model.completed > 0 && !model.stopping {
+                            Text("\(model.completed.formatted()) entries scanned").monospacedDigit()
+                        }
                         Text(model.started,style:.timer).monospacedDigit()
-                        Button("Cancel") { task.cancel(); model.phase = "Stopping…" }.keyboardShortcut(.cancelAction)
+                        Button("Cancel") { model.cancelVerification() }
+                            .keyboardShortcut(.cancelAction)
+                            .disabled(model.stopping)
                     }.frame(maxWidth:.infinity,maxHeight:.infinity)
                 } else if let report = model.report {
                     Review(model:model,report:report).id(report.id)

@@ -72,7 +72,7 @@ func checkIntegrity(_ job: Job, label: String) async throws {
                   "\(label) · \(mode.rawValue) · \(photos ? "Photo" : "Folder") unchanged")
         }
         let cancelled = await Task.detached { [input] in
-            verify(input) { phase,_ in
+            verify(input) { phase,_,_ in
                 if phase.hasPrefix("Comparing") { withUnsafeCurrentTask { $0?.cancel() } }
             }
         }.value

@@ -17,11 +17,21 @@ func compare(_ sources: [Entry], _ targets: [Entry], _ job: Job, _ rows: inout [
             pair:structure ? item.pair : 0,size:item.size,evidence:Data())
     }
     let from = Set(sources.map(base)), to = Set(targets.map(base))
+    let total = sources.count + targets.count
+    let phase = "Comparing file information · " + job.mode.rawValue
     var done = 0
+    var lastUpdate = ProcessInfo.processInfo.systemUptime
+    tick(phase, 0, total)
     func key(_ item: Entry) throws -> Key {
         try Task.checkCancellation()
-        done += 1
-        if done % 128 == 1 || job.mode != .quick { tick("Comparing · " + job.mode.rawValue,done) }
+        defer {
+            done += 1
+            let now = ProcessInfo.processInfo.systemUptime
+            if done == total || now - lastUpdate >= 0.2 {
+                tick(phase, done, total)
+                lastUpdate = now
+            }
+        }
         let b = base(item)
         guard job.mode != .quick, from.contains(b), to.contains(b) else { return b }
         return Key(name:b.name,pair:b.pair,size:b.size,evidence:try evidence(item,job.mode))
@@ -58,6 +68,7 @@ func compare(_ sources: [Entry], _ targets: [Entry], _ job: Job, _ rows: inout [
             if !(error is NoMetadata) { rows.append(Row(.error,item.path,item.size,nil,error.localizedDescription)) }
         }
     }
+    tick("Matching files", 0, nil)
     let duplicates = Set(buckets.compactMap { $0.value.count > 1 ? $0.key : nil })
     // Reserve equal names before assigning any renamed copies.
     var reserved = [Int:Int]()
